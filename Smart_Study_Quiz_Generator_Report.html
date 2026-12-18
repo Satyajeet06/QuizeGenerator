@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Study Quiz Generator — Project Report</title>
+  <style>
+    :root {
+      --bg-white: #ffffff;
+      --mint-base: #ddebe2;
+      --mint-darker: #c6dcd0;
+      --mint-accent: #9ec4b0;
+      --mint-tint: #f2f7f4;
+      --ink-dark: #183226;
+      --ink-muted: #466355;
+      --border-soft: #b8d3c4;
+    }
+
+    @page {
+      size: A4;
+      margin: 16mm 16mm 16mm 16mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      color: var(--ink-dark);
+      background: #eef4f0;
+      line-height: 1.5;
+      font-size: 10.2pt;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 12px auto;
+      background: var(--bg-white);
+      padding: 18mm 18mm 16mm 18mm;
+      box-shadow: 0 4px 18px rgba(24, 50, 38, 0.08);
+    }
+
+    @media print {
+      body {
+        background: var(--bg-white);
+      }
+      .page {
+        width: auto;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        page-break-after: always;
+      }
+      .page:last-child {
+        page-break-after: auto;
+      }
+    }
+
+    /* ---------------- COVER PAGE (PAGE 1) ---------------- */
+    .cover-page {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 260mm;
+      border: 2px solid var(--mint-darker);
+      border-radius: 12px;
+      padding: 22mm 16mm 14mm 16mm;
+      background: linear-gradient(180deg, var(--bg-white) 0%, var(--bg-white) 72%, var(--mint-tint) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: linear-gradient(90deg, var(--mint-accent), var(--mint-darker), var(--mint-accent));
+    }
+
+    .cover-header {
+      text-align: center;
+      margin-top: 6mm;
+    }
+
+    .report-pill {
+      display: inline-block;
+      background: var(--mint-darker);
+      color: var(--ink-dark);
+      font-weight: 700;
+      font-size: 9.5pt;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 6px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--mint-accent);
+      margin-bottom: 18px;
+    }
+
+    .cover-title {
+      font-size: 28pt;
+      font-weight: 800;
+      color: var(--ink-dark);
+      margin: 0 0 10px 0;
+      line-height: 1.15;
+    }
+
+    .cover-subtitle {
+      font-size: 11.5pt;
+      color: var(--ink-muted);
+      max-width: 145mm;
+      margin: 0 auto 22px auto;
+    }
+
+    .cover-divider {
+      width: 72mm;
+      height: 4px;
+      background: var(--mint-darker);
+      border-radius: 4px;
+      margin: 0 auto 24px auto;
+    }
+
+    .cover-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 0 auto 26px auto;
+      max-width: 155mm;
+    }
+
+    .highlight-chip {
+      background: var(--mint-tint);
+      border: 1px solid var(--mint-darker);
+      border-radius: 8px;
+      padding: 10px 10px;
+      text-align: center;
+    }
+
+    .highlight-chip strong {
+      display: block;
+      font-size: 9.5pt;
+      color: var(--ink-dark);
+    }
+
+    .highlight-chip span {
+      font-size: 8.5pt;
+      color: var(--ink-muted);
+    }
+
+    .students-section {
+      background: var(--bg-white);
+      border: 1.5px solid var(--mint-darker);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin: 8px 0 18px 0;
+    }
+
+    .students-section-title {
+      text-align: center;
+      font-size: 11pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-dark);
+      background: var(--mint-darker);
+      padding: 6px 12px;
+      border-radius: 6px;
+      margin: 0 0 14px 0;
+    }
+
+    .students-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .student-card {
+      background: var(--mint-tint);
+      border: 1px solid var(--border-soft);
+      border-left: 5px solid var(--mint-accent);
+      border-radius: 8px;
+      padding: 14px 14px;
+    }
+
+    .student-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 10.5pt;
+      color: var(--ink-dark);
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 5px;
+    }
+
+    .field-row {
+      margin-bottom: 11px;
+      font-size: 9.8pt;
+    }
+
+    .field-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .field-line {
+      display: block;
+      height: 20px;
+      border-bottom: 1.5px dashed #7aa48e;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 3px 3px 0 0;
+      padding: 2px 6px;
+    }
+
+    .cover-footer {
+      border-top: 1.5px solid var(--mint-darker);
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9pt;
+      color: var(--ink-muted);
+    }
+
+    .cover-footer strong {
+      color: var(--ink-dark);
+    }
+
+    /* ---------------- BODY PAGES ---------------- */
+    .section-header {
+      background: var(--mint-darker);
+      border-left: 6px solid var(--mint-accent);
+      padding: 6px 12px;
+      border-radius: 6px;
+      margin: 10px 0 8px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .section-header:first-child {
+      margin-top: 0;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 12pt;
+      color: var(--ink-dark);
+    }
+
+    p {
+      margin: 0 0 8px 0;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .feature-card {
+      background: var(--mint-tint);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px 11px;
+    }
+
+    .feature-card h4 {
+      margin: 0 0 3px 0;
+      font-size: 9.8pt;
+      color: var(--ink-dark);
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 8.9pt;
+      color: var(--ink-muted);
+    }
+
+    /* Directory Navigation Map */
+    .map-container {
+      border: 1.5px solid var(--mint-darker);
+      border-radius: 10px;
+      background: var(--bg-white);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .tree-box {
+      background: var(--mint-tint);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+      font-size: 7.7pt;
+      line-height: 1.42;
+      color: var(--ink-dark);
+      white-space: pre;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .flow-diagram {
+      width: 100%;
+      max-height: 132px;
+      display: block;
+      margin: 2px auto 0 auto;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 9pt;
+    }
+
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    th {
+      background: var(--mint-darker);
+      color: var(--ink-dark);
+      text-align: left;
+      padding: 5.5px 8px;
+      border: 1px solid var(--border-soft);
+      font-weight: 700;
+    }
+
+    td {
+      padding: 5.5px 8px;
+      border: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td {
+      background: var(--mint-tint);
+    }
+
+    code {
+      font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+      background: #e6f0ea;
+      color: #163325;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 8.5pt;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--mint-darker);
+      color: var(--ink-dark);
+      font-weight: 600;
+      font-size: 7.8pt;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--mint-accent);
+      white-space: nowrap;
+    }
+
+    .callout-box {
+      background: var(--mint-tint);
+      border: 1px solid var(--mint-darker);
+      border-left: 5px solid var(--mint-accent);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 9pt;
+    }
+
+    .callout-box ul {
+      margin: 4px 0 0 0;
+      padding-left: 18px;
+    }
+
+    .callout-box li {
+      margin-bottom: 2px;
+    }
+
+    .page-footer-note {
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--mint-darker);
+      font-size: 8.2pt;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .avoid-break {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1: COVER PAGE ==================== -->
+  <section class="page">
+    <div class="cover-page">
+      <div class="cover-top-bar"></div>
+
+      <div class="cover-header">
+        <div class="report-pill">Academic Project Report</div>
+        <h1 class="cover-title">Smart Study Quiz Generator</h1>
+        <p class="cover-subtitle">
+          An AI-Powered Study Companion for Interactive Flashcard Mini-Quizzes,
+          Multimodal Document Parsing, and Timed Self-Graded Assessments
+        </p>
+        <div class="cover-divider"></div>
+
+        <div class="cover-highlights">
+          <div class="highlight-chip">
+            <strong>Multimodal Input</strong>
+            <span>PDFs, Note Images &amp; Text</span>
+          </div>
+          <div class="highlight-chip">
+            <strong>Timed Assessment</strong>
+            <span>15–30 MCQs + Auto-Timer</span>
+          </div>
+          <div class="highlight-chip">
+            <strong>Desktop Ready</strong>
+            <span>Streamlit App &amp; .exe Build</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="students-section">
+        <h2 class="students-section-title">Submitted By (Team of Two)</h2>
+        <div class="students-grid">
+          <div class="student-card">
+            <h3>Student 1</h3>
+            <div class="field-row">
+              <span class="field-label">Student Name</span>
+              <span class="field-line"></span>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Roll No.</span>
+              <span class="field-line"></span>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Semester</span>
+              <span class="field-line"></span>
+            </div>
+          </div>
+
+          <div class="student-card">
+            <h3>Student 2</h3>
+            <div class="field-row">
+              <span class="field-label">Student Name</span>
+              <span class="field-line"></span>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Roll No.</span>
+              <span class="field-line"></span>
+            </div>
+            <div class="field-row">
+              <span class="field-label">Semester</span>
+              <span class="field-line"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-footer">
+        <div><strong>Tech Stack:</strong> Python 3.13 &bull; Streamlit &bull; Google Gemini API &bull; Pydantic &bull; PyPDF &bull; PyInstaller</div>
+        <div><strong>Date:</strong> December 2026</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2: ABSTRACT, OVERVIEW & TECH STACK ==================== -->
+  <section class="page">
+    <div class="section-header">
+      <h2>1. Abstract &amp; Problem Statement</h2>
+    </div>
+    <p>
+      Students frequently rely on passive reading of lengthy lecture PDFs, photographed board notes, and textbook
+      excerpts, which limits long-term retention. Manually drafting practice questions and flashcards from dense
+      study material is time-consuming. <strong>Smart Study Quiz Generator</strong> solves this by leveraging
+      multimodal Generative AI (Google Gemini) and structured Pydantic schemas to automatically transform PDFs,
+      note images, and raw text into an interactive, quiz-first study environment complete with timed
+      multiple-choice assessments, unrecorded flashcard quick-checks, and persistent performance analytics.
+    </p>
+    <div class="callout-box avoid-break" style="margin-bottom: 12px;">
+      <strong>Core Project Objectives:</strong>
+      <ul>
+        <li>Enable seamless multimodal study ingestion across text-based PDFs, note images (<code>PNG/JPG/WEBP</code>), and pasted text.</li>
+        <li>Prioritize active recall through <strong>15–30 configurable MCQs</strong> (tailored to Easy, Medium, or Hard difficulty) and <strong>10–12 flashcards</strong> with embedded unrecorded mini-quizzes.</li>
+        <li>Measure test-taking speed accurately with an automatic quiz timer and maintain attempt records in a dedicated analytics dashboard.</li>
+        <li>Deliver both a local web interface and a self-contained Windows desktop executable (<code>.exe</code>).</li>
+      </ul>
+    </div>
+
+    <div class="section-header">
+      <h2>2. Project Overview &amp; Key Capabilities</h2>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Multimodal Study Input &amp; Settings</h4>
+        <p>Accepts PDFs, note images (<code>PNG/JPG/WEBP</code>), and pasted text; bottom settings control <code>15–30</code> questions and Easy/Medium/Hard rubrics.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Flashcards with Quick-Check Quizzes</h4>
+        <p>Generates <code>10–12</code> flashcards; each card includes an embedded unrecorded mini-quiz that evaluates immediately and explains wrong answers.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Auto-Timer &amp; Performance Tracking</h4>
+        <p>Timer starts automatically on the first Practice Quiz answer, ticks live via <code>@st.fragment</code>, stops on submit, and logs to <code>performance_records.json</code>.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Dual Mint Theme &amp; Standalone .exe</h4>
+        <p>Configured for White + Mint Green (<code>#DDEBE2</code>) Light mode and Obsidian + Mint Green Dark mode, plus packaged into a Windows <code>.exe</code>.</p>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2>3. Technology Stack &amp; System Requirements</h2>
+    </div>
+    <table class="avoid-break">
+      <thead>
+        <tr>
+          <th style="width: 24%;">Layer</th>
+          <th style="width: 28%;">Technology / Library</th>
+          <th style="width: 48%;">Purpose in Project</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Runtime &amp; Language</strong></td>
+          <td><code>Python 3.13</code></td>
+          <td>Core application logic, virtual environment (<code>venv</code>), and packaging runtime.</td>
+        </tr>
+        <tr>
+          <td><strong>Web UI Framework</strong></td>
+          <td><code>Streamlit (&gt;=1.40.0)</code></td>
+          <td>Interactive tabs, file uploads, live timer fragment, data tables, and charts.</td>
+        </tr>
+        <tr>
+          <td><strong>Generative AI SDK</strong></td>
+          <td><code>google-genai (&gt;=1.0.0)</code></td>
+          <td>Connects to Gemini (<code>gemini-3.8-flash</code> / <code>flash-lite</code>) for text &amp; image analysis.</td>
+        </tr>
+        <tr>
+          <td><strong>Schema Validation</strong></td>
+          <td><code>Pydantic (&gt;=2.0.0)</code></td>
+          <td>Enforces structured JSON output for flashcards, options, answers, and explanations.</td>
+        </tr>
+        <tr>
+          <td><strong>Document &amp; Config</strong></td>
+          <td><code>pypdf</code>, <code>python-dotenv</code></td>
+          <td>Extracts text from uploaded PDFs and loads <code>GEMINI_API_KEY</code> from <code>.env</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Desktop Packaging</strong></td>
+          <td><code>PyInstaller 6.22.3</code></td>
+          <td>Compiles the application and assets into <code>Smart Study Quiz Generator.exe</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-footer-note">
+      <span>Smart Study Quiz Generator &mdash; Project Report</span>
+      <span>Abstract, Overview &amp; Tech Stack</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 3: DIRECTORY NAV MAP & ARCHITECTURE ==================== -->
+  <section class="page">
+    <div class="section-header">
+      <h2>4. Directory Navigation Map &amp; System Architecture</h2>
+    </div>
+    <p>
+      The project follows a modular layout separating UI presentation (<code>app.py</code>), AI prompt orchestration and
+      schemas (<code>ai_engine.py</code>), PDF parsing (<code>pdf_utils.py</code>), theme configuration
+      (<code>.streamlit/config.toml</code>), and executable bootstrapping (<code>launcher.py</code>).
+    </p>
+
+    <div class="map-container avoid-break">
+      <div class="tree-box">QuizeGenerator/
+├── .streamlit/
+│   └── config.toml                    # Light &amp; Dark (#DDEBE2) theme config
+├── dist/
+│   └── Smart Study Quiz Generator.exe # Standalone Windows .exe (100.78 MB)
+├── build/                             # PyInstaller build artifacts (ignored)
+├── venv/                              # Python 3.13 virtual environment (ignored)
+├── __pycache__/                       # Python bytecode cache (ignored)
+├── app.py                             # Main Streamlit UI, timer &amp; settings
+├── ai_engine.py                       # Gemini API client &amp; Pydantic schemas
+├── pdf_utils.py                       # PDF page-by-page text extraction
+├── launcher.py                        # Frozen .exe entrypoint &amp; .env loader
+├── SmartStudyQuizGenerator.spec       # PyInstaller bundle build spec
+├── requirements.txt                   # Python package dependencies
+├── .env                               # Local GEMINI_API_KEY storage (ignored)
+├── .gitignore                         # Git ignore rules for secrets &amp; builds
+├── performance_records.json           # Runtime quiz attempt metrics (ignored)
+└── README.md                          # Project overview documentation</div>
+
+      <svg class="flow-diagram" viewBox="0 0 760 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Application Navigation and Data Flow Map">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2e5744" />
+          </marker>
+        </defs>
+
+        <!-- Launcher / Entry -->
+        <rect x="10" y="45" width="132" height="58" rx="8" fill="#f2f7f4" stroke="#9ec4b0" stroke-width="1.5"/>
+        <text x="76" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#183226">Entrypoint</text>
+        <text x="76" y="84" text-anchor="middle" font-size="9.5" fill="#466355">launcher.py / .exe</text>
+        <text x="76" y="96" text-anchor="middle" font-size="8.5" fill="#466355">or streamlit run app.py</text>
+
+        <!-- app.py -->
+        <rect x="178" y="34" width="160" height="80" rx="8" fill="#c6dcd0" stroke="#9ec4b0" stroke-width="1.8"/>
+        <text x="258" y="56" text-anchor="middle" font-size="11.5" font-weight="800" fill="#183226">app.py (UI Core)</text>
+        <text x="258" y="72" text-anchor="middle" font-size="9" fill="#183226">Practice Quiz + Flashcards</text>
+        <text x="258" y="85" text-anchor="middle" font-size="9" fill="#183226">Live Timer + Records Tab</text>
+        <text x="258" y="98" text-anchor="middle" font-size="9" fill="#183226">Bottom Study Settings</text>
+
+        <!-- pdf_utils.py -->
+        <rect x="382" y="10" width="155" height="44" rx="8" fill="#f2f7f4" stroke="#9ec4b0" stroke-width="1.5"/>
+        <text x="459" y="29" text-anchor="middle" font-size="10.5" font-weight="700" fill="#183226">pdf_utils.py</text>
+        <text x="459" y="43" text-anchor="middle" font-size="8.8" fill="#466355">Extracts &amp; cleans PDF text</text>
+
+        <!-- ai_engine.py -->
+        <rect x="382" y="64" width="155" height="48" rx="8" fill="#f2f7f4" stroke="#9ec4b0" stroke-width="1.5"/>
+        <text x="459" y="83" text-anchor="middle" font-size="10.5" font-weight="700" fill="#183226">ai_engine.py</text>
+        <text x="459" y="97" text-anchor="middle" font-size="8.8" fill="#466355">Pydantic + Gemini API calls</text>
+
+        <!-- performance_records.json -->
+        <rect x="382" y="120" width="155" height="30" rx="6" fill="#edf4ef" stroke="#b8d3c4" stroke-width="1.2"/>
+        <text x="459" y="139" text-anchor="middle" font-size="9" font-weight="700" fill="#183226">performance_records.json</text>
+
+        <!-- Gemini API & .env -->
+        <rect x="578" y="54" width="170" height="62" rx="8" fill="#c6dcd0" stroke="#9ec4b0" stroke-width="1.5"/>
+        <text x="663" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#183226">Google Gemini API</text>
+        <text x="663" y="89" text-anchor="middle" font-size="8.8" fill="#183226">Key loaded from .env</text>
+        <text x="663" y="102" text-anchor="middle" font-size="8.5" fill="#466355">gemini-3.8-flash / flash-lite</text>
+
+        <!-- config.toml -->
+        <rect x="178" y="124" width="160" height="26" rx="6" fill="#edf4ef" stroke="#b8d3c4" stroke-width="1.2"/>
+        <text x="258" y="141" text-anchor="middle" font-size="8.8" font-weight="700" fill="#183226">.streamlit/config.toml (Theme)</text>
+
+        <!-- Arrows -->
+        <line x1="142" y1="74" x2="176" y2="74" stroke="#2e5744" stroke-width="1.6" marker-end="url(#arrow)" />
+        <line x1="338" y1="54" x2="380" y2="33" stroke="#2e5744" stroke-width="1.5" marker-end="url(#arrow)" />
+        <line x1="338" y1="76" x2="380" y2="87" stroke="#2e5744" stroke-width="1.5" marker-end="url(#arrow)" />
+        <line x1="338" y1="98" x2="380" y2="134" stroke="#2e5744" stroke-width="1.5" marker-end="url(#arrow)" />
+        <line x1="537" y1="87" x2="576" y2="87" stroke="#2e5744" stroke-width="1.5" marker-end="url(#arrow)" />
+        <line x1="258" y1="124" x2="258" y2="115" stroke="#2e5744" stroke-width="1.4" marker-end="url(#arrow)" />
+      </svg>
+    </div>
+
+    <div class="callout-box avoid-break">
+      <strong>Runtime Workflow Summary:</strong>
+      <ul>
+        <li><strong>1. Ingestion:</strong> User uploads a PDF/image or pastes notes, sets <code>15–30</code> questions and difficulty in bottom <strong>Study Settings</strong>, and clicks <strong>Lets study</strong>.</li>
+        <li><strong>2. Generation:</strong> <code>ai_engine.py</code> sends text or image bytes to Gemini with strict <code>StudyMaterial</code> JSON schema constraints.</li>
+        <li><strong>3. Assessment:</strong> Practice Quiz starts the timer on the first answered option and logs accuracy + duration on submit; Flashcards evaluate mini-quizzes inline without recording.</li>
+      </ul>
+    </div>
+
+    <div class="page-footer-note">
+      <span>Smart Study Quiz Generator &mdash; Project Report</span>
+      <span>Directory Navigation &amp; Architecture</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 4+: FILE-BY-FILE DETAILS ==================== -->
+  <section class="page">
+    <div class="section-header">
+      <h2>5. Detailed File-by-File Breakdown (What Each File Does)</h2>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 24%;">File / Folder</th>
+          <th style="width: 14%;">Role</th>
+          <th style="width: 62%;">Responsibilities &amp; Key Implementation Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>app.py</code></td>
+          <td><span class="badge">Frontend UI</span></td>
+          <td>
+            Main Streamlit application. Initializes session state (<code>_init_session_state</code>), renders the
+            <strong>Study &amp; Quiz</strong> and <strong>Performance &amp; Records</strong> tabs, processes PDF/image uploads
+            and pasted notes, presents <strong>Practice Quiz</strong> and <strong>Flashcards</strong> (10–12 cards with
+            unrecorded mini-quizzes and wrong-answer explanations), runs the auto-start quiz timer
+            (<code>_start_timer_if_needed</code>, <code>_render_live_timer</code>), grades submissions, saves records to
+            <code>performance_records.json</code>, and houses the bottom <strong>Study Settings</strong> panel.
+          </td>
+        </tr>
+        <tr>
+          <td><code>ai_engine.py</code></td>
+          <td><span class="badge">AI Backend</span></td>
+          <td>
+            Loads <code>GEMINI_API_KEY</code> via <code>python-dotenv</code> (checking the <code>.exe</code> directory when frozen),
+            defines strict Pydantic output models (<code>MCQItem</code>, <code>FlashcardItem</code> with embedded
+            <code>quick_quiz</code>, <code>StudyMaterial</code>), enforces explicit Easy/Medium/Hard difficulty rubrics
+            (<code>DIFFICULTY_GUIDELINES</code>), and implements <code>generate_study_kit(...)</code> with multimodal image
+            support and automatic 503 retry/fallback.
+          </td>
+        </tr>
+        <tr>
+          <td><code>pdf_utils.py</code></td>
+          <td><span class="badge">PDF Parser</span></td>
+          <td>
+            Implements <code>extract_text_from_pdf(uploaded_file)</code> using <code>pypdf.PdfReader</code> to read each page,
+            normalize whitespace, and format extracted text with <code>--- Page N ---</code> headers for AI consumption.
+          </td>
+        </tr>
+        <tr>
+          <td><code>launcher.py</code></td>
+          <td><span class="badge">EXE Entry</span></td>
+          <td>
+            PyInstaller bootstrap script. Resolves bundled resources inside <code>sys._MEIPASS</code>, loads <code>.env</code>
+            from the <code>.exe</code> folder, switches working directory so <code>.streamlit/config.toml</code> is picked up,
+            pre-imports <code>ai_engine</code> and <code>pdf_utils</code>, and invokes <code>streamlit.web.cli.main()</code>.
+          </td>
+        </tr>
+        <tr>
+          <td><code>SmartStudyQuizGenerator.spec</code></td>
+          <td><span class="badge">Build Spec</span></td>
+          <td>
+            PyInstaller specification file that bundles <code>app.py</code>, <code>ai_engine.py</code>, <code>pdf_utils.py</code>,
+            <code>.streamlit/config.toml</code>, Streamlit frontend static files, package metadata, and hidden imports into a
+            single standalone executable: <code>dist/Smart Study Quiz Generator.exe</code>.
+          </td>
+        </tr>
+        <tr>
+          <td><code>.streamlit/config.toml</code></td>
+          <td><span class="badge">Theme Config</span></td>
+          <td>
+            Configures Streamlit's dual color palette: <code>[theme.light]</code> (White <code>#FFFFFF</code> + Mint Green
+            <code>#DDEBE2</code>) and <code>[theme.dark]</code> (Obsidian <code>#0B0D11</code> + Mint Green <code>#DDEBE2</code>),
+            along with widget borders and rounded corner radii.
+          </td>
+        </tr>
+        <tr>
+          <td><code>requirements.txt</code></td>
+          <td><span class="badge">Dependencies</span></td>
+          <td>
+            Lists required Python libraries: <code>streamlit&gt;=1.40.0</code>, <code>google-genai&gt;=1.0.0</code>,
+            <code>pypdf&gt;=5.0.0</code>, <code>pydantic&gt;=2.0.0</code>, and <code>python-dotenv&gt;=1.0.0</code>.
+          </td>
+        </tr>
+        <tr>
+          <td><code>.env</code></td>
+          <td><span class="badge">Secrets</span></td>
+          <td>
+            Stores <code>GEMINI_API_KEY</code> locally for <code>python-dotenv</code> so API credentials remain outside source code
+            and version control.
+          </td>
+        </tr>
+        <tr>
+          <td><code>.gitignore</code></td>
+          <td><span class="badge">Git Rules</span></td>
+          <td>
+            Excludes sensitive and generated files from Git tracking, including <code>.env</code>, <code>.env.*</code>,
+            <code>venv/</code>, <code>build/</code>, <code>dist/</code>, <code>__pycache__/</code>, and
+            <code>performance_records.json</code>.
+          </td>
+        </tr>
+        <tr>
+          <td><code>performance_records.json</code></td>
+          <td><span class="badge">Runtime Data</span></td>
+          <td>
+            Created automatically on quiz submission (next to <code>app.py</code> or the <code>.exe</code>). Stores timestamp,
+            study topic, difficulty, score, accuracy percentage, total seconds, formatted duration, and average seconds per question.
+          </td>
+        </tr>
+        <tr>
+          <td><code>README.md</code></td>
+          <td><span class="badge">Docs</span></td>
+          <td>
+            Provides the project title (<code>Smart Study Quiz Generator</code>) and concise summary of capabilities.
+          </td>
+        </tr>
+        <tr>
+          <td><code>dist/Smart Study Quiz Generator.exe</code></td>
+          <td><span class="badge">Executable</span></td>
+          <td>
+            Compiled single-file Windows desktop executable (<code>100.78 MB</code>) that starts the local Streamlit server
+            without requiring users to install Python manually.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-header">
+      <h2>6. How to Configure &amp; Run the Project</h2>
+    </div>
+    <div class="callout-box avoid-break" style="margin-bottom: 12px;">
+      <strong>Quick Start Guide:</strong>
+      <ul>
+        <li><strong>Configure API Key:</strong> Open <code>.env</code> and set <code>GEMINI_API_KEY=&lt;your_api_key&gt;</code>.</li>
+        <li><strong>Run via Virtual Environment:</strong> Activate <code>venv</code> and execute <code>.\venv\Scripts\streamlit.exe run app.py</code>, then open <code>http://localhost:8501</code>.</li>
+        <li><strong>Run via Standalone Executable:</strong> Place <code>.env</code> in the <code>dist\</code> folder alongside <code>Smart Study Quiz Generator.exe</code> and double-click the <code>.exe</code>.</li>
+      </ul>
+    </div>
+
+    <div class="section-header">
+      <h2>7. Testing &amp; Verification</h2>
+    </div>
+    <table class="avoid-break">
+      <thead>
+        <tr>
+          <th style="width: 28%;">Verification Area</th>
+          <th style="width: 72%;">Observed Outcome</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>UI &amp; Button Automation</strong></td>
+          <td>Verified via Streamlit <code>AppTest</code>: bottom settings (<code>15–30</code> stepper, difficulty selectbox, input mode switch), <strong>Lets study</strong> validation, <strong>Retake Quiz</strong>, and <strong>Clear Performance Records</strong>.</td>
+        </tr>
+        <tr>
+          <td><strong>Difficulty &amp; Flashcard Logic</strong></td>
+          <td>Verified <code>DIFFICULTY_GUIDELINES</code> prompt injection, removal of Key Summary tab, and inline evaluation of flashcard mini-quizzes without triggering the Practice Quiz timer or saving records.</td>
+        </tr>
+        <tr>
+          <td><strong>Quiz Timer &amp; Persistence</strong></td>
+          <td>Confirmed timer initializes on the first Practice Quiz answer, stops on <strong>Submit &amp; Grade Quiz</strong>, and writes JSON records to <code>performance_records.json</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Executable &amp; Config Checks</strong></td>
+          <td>Built <code>dist/Smart Study Quiz Generator.exe</code> via PyInstaller, verified <code>config.toml</code> dual theme keys and <code>.env</code> parsing, and confirmed live HTTP <code>200</code> responses.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-header">
+      <h2>8. Limitations &amp; Future Scope</h2>
+    </div>
+    <div class="feature-grid avoid-break">
+      <div class="feature-card">
+        <h4>Current Limitations</h4>
+        <p>Requires an active internet connection and valid <code>GEMINI_API_KEY</code> for AI generation; scanned image-only PDFs should be uploaded as image files rather than PDFs; attempt records are stored locally in JSON.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Future Enhancements</h4>
+        <p>Planned improvements include spaced-repetition flashcard scheduling, downloadable PDF/CSV quiz exports, OCR fallback for scanned PDFs, and multi-user cloud profile synchronization.</p>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2>9. Conclusion</h2>
+    </div>
+    <div class="callout-box avoid-break">
+      <p style="margin: 0;">
+        <strong>Smart Study Quiz Generator</strong> successfully demonstrates how modern multimodal language models and
+        structured schema validation can turn static lecture notes, PDFs, and images into an engaging, active-recall
+        study platform. By combining configurable 15–30 question timed assessments, immediate unrecorded flashcard
+        quick-checks with explanations, a persistent performance analytics dashboard, and a standalone Windows
+        executable, the project delivers a practical, ready-to-use tool for efficient exam preparation.
+      </p>
+    </div>
+
+    <div class="page-footer-note">
+      <span>Smart Study Quiz Generator &mdash; Project Report</span>
+      <span>Setup, Testing, Scope &amp; Conclusion</span>
+    </div>
+  </section>
+
+</body>
+</html>
